@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NicheFinder — Trouve ton business en 60s</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0a0a0a;
+  --paper: #f5f0e8;
+  --paper2: #ede8dc;
+  --accent: #ff4d00;
+  --gold: #c9a84c;
+  --muted: #6b6560;
+  --border: rgba(10,10,10,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.6;
+}
+.bg-shape { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; }
+.bg-1 { width:600px;height:600px;background:radial-gradient(circle,rgba(255,77,0,0.06) 0%,transparent 70%);top:-200px;right:-200px; }
+.bg-2 { width:400px;height:400px;background:radial-gradient(circle,rgba(201,168,76,0.08) 0%,transparent 70%);bottom:-100px;left:-100px; }
+.wrapper { position:relative;z-index:1;max-width:780px;margin:0 auto;padding:0 2rem 6rem; }
+nav { display:flex;align-items:center;justify-content:space-between;padding:2rem 0 1.2rem;border-bottom:1px solid var(--border); }
+.logo { font-family:'Clash Display',sans-serif;font-weight:700;font-size:1.1rem;letter-spacing:-0.02em; }
+.logo span { color:var(--accent); }
+.nav-tag { font-size:0.72rem;font-weight:500;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase; }
+.hero { padding:4rem 0 3rem; }
+.hero-eyebrow { display:inline-flex;align-items:center;gap:0.5rem;font-size:0.75rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem;animation:up .6s ease both; }
+.hero-eyebrow::before { content:'';display:block;width:24px;height:2px;background:var(--accent); }
+.hero h1 { font-family:'Clash Display',sans-serif;font-weight:700;font-size:clamp(3rem,8vw,5.5rem);line-height:.95;letter-spacing:-0.04em;margin-bottom:1.5rem;animation:up .6s .08s ease both; }
+.hero h1 .red { color:var(--accent);font-style:italic; }
+.hero h1 .outline { -webkit-text-stroke:2px var(--ink);color:transparent; }
+.hero-sub { color:var(--muted);font-size:1.05rem;line-height:1.7;max-width:480px;animation:up .6s .16s ease both; }
+@keyframes up { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+.divider { height:1px;background:var(--border);margin:0 0 2.5rem; }
+.form-block { animation:up .6s .24s ease both; }
+.form-label { display:block;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem; }
+.chips { display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem; }
+.chip { background:transparent;border:1.5px solid var(--border);border-radius:999px;font-family:'Cabinet Grotesk',sans-serif;font-size:.85rem;font-weight:500;padding:.5rem 1rem;cursor:pointer;transition:all .18s;color:var(--muted); }
+.chip:hover { border-color:var(--ink);color:var(--ink); }
+.chip.on { background:var(--ink);border-color:var(--ink);color:var(--paper); }
+.txt-input { width:100%;background:transparent;border:1.5px solid var(--border);border-radius:12px;font-family:'Cabinet Grotesk',sans-serif;font-size:.9rem;padding:.85rem 1.2rem;color:var(--ink);outline:none;transition:border-color .2s;margin-bottom:1.5rem; }
+.txt-input:focus { border-color:var(--ink); }
+.txt-input::placeholder { color:var(--muted); }
+.selects { display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem; }
+@media(max-width:500px){.selects{grid-template-columns:1fr}}
+.sel-group label { display:block;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem; }
+.sel-group select { width:100%;background:transparent;border:1.5px solid var(--border);border-radius:12px;font-family:'Cabinet Grotesk',sans-serif;font-size:.9rem;font-weight:500;padding:.8rem 1.2rem;color:var(--ink);appearance:none;outline:none;cursor:pointer;transition:border-color .2s;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6560' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1.2rem center; }
+.sel-group select:focus { border-color:var(--ink); }
+.api-box { background:var(--paper2);border:1.5px solid var(--border);border-radius:16px;padding:1.2rem 1.4rem;margin-bottom:2rem; }
+.api-box p { font-size:.8rem;color:var(--muted);margin-bottom:.7rem;line-height:1.5; }
+.api-box p a { color:var(--accent);text-decoration:none; }
+.api-row { display:flex;gap:.6rem; }
+.api-input { flex:1;background:white;border:1.5px solid var(--border);border-radius:10px;font-family:'Cabinet Grotesk',sans-serif;font-size:.82rem;padding:.7rem 1rem;color:var(--ink);outline:none;transition:border-color .2s; }
+.api-input:focus { border-color:var(--ink); }
+.api-input::placeholder { color:var(--muted); }
+.save-btn { background:var(--ink);border:none;border-radius:10px;color:var(--paper);font-family:'Cabinet Grotesk',sans-serif;font-size:.82rem;font-weight:700;padding:.7rem 1.2rem;cursor:pointer;white-space:nowrap;transition:opacity .2s; }
+.save-btn:hover { opacity:.8; }
+.key-ok { font-size:.75rem;color:#2d7d46;font-weight:600;margin-top:.5rem;display:none; }
+.key-ok.show { display:block; }
+.gen-btn { width:100%;background:var(--accent);border:none;border-radius:14px;color:white;font-family:'Clash Display',sans-serif;font-size:1.15rem;font-weight:600;padding:1.15rem;cursor:pointer;letter-spacing:-0.01em;transition:transform .2s,box-shadow .2s,opacity .2s;margin-bottom:3rem;position:relative;overflow:hidden; }
+.gen-btn:hover { transform:translateY(-2px);box-shadow:0 12px 32px rgba(255,77,0,.3); }
+.gen-btn:disabled { opacity:.5;cursor:not-allowed;transform:none; }
+.loading { display:none;text-align:center;padding:3rem 0; }
+.loading.show { display:block; }
+.loading-text { font-family:'Clash Display',sans-serif;font-size:1.4rem;font-weight:600;letter-spacing:-0.02em;margin-bottom:.5rem; }
+.loading-sub { color:var(--muted);font-size:.85rem; }
+.dots span { display:inline-block;animation:blink 1.2s infinite; }
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}
+.err { display:none;background:rgba(255,77,0,.08);border:1.5px solid rgba(255,77,0,.2);border-radius:12px;padding:1rem 1.3rem;color:var(--accent);font-size:.875rem;margin-bottom:2rem; }
+.err.show { display:block; }
+.results { display:none; }
+.results.show { display:block;animation:up .5s ease both; }
+.results-hd { display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid var(--border); }
+.results-hd h2 { font-family:'Clash Display',sans-serif;font-size:1.5rem;font-weight:700;letter-spacing:-0.03em; }
+.regen { background:transparent;border:1.5px solid var(--border);border-radius:999px;font-family:'Cabinet Grotesk',sans-serif;font-size:.8rem;font-weight:600;padding:.4rem 1rem;cursor:pointer;color:var(--muted);transition:all .2s; }
+.regen:hover { border-color:var(--ink);color:var(--ink); }
+.card { background:white;border:1.5px solid var(--border);border-radius:20px;padding:2rem;margin-bottom:1.2rem;transition:transform .2s,box-shadow .2s;animation:up .5s ease both;position:relative;overflow:hidden; }
+.card:nth-child(1){animation-delay:.05s}
+.card:nth-child(2){animation-delay:.12s}
+.card:nth-child(3){animation-delay:.19s}
+.card:hover { transform:translateY(-3px);box-shadow:0 16px 48px rgba(0,0,0,.08); }
+.card-num { position:absolute;top:1.5rem;right:1.8rem;font-family:'Clash Display',sans-serif;font-size:3.5rem;font-weight:700;color:rgba(0,0,0,.04);line-height:1;letter-spacing:-0.05em; }
+.card-top { display:flex;align-items:flex-start;gap:1rem;margin-bottom:1rem; }
+.card-icon { font-size:2rem;line-height:1;flex-shrink:0; }
+.card-title { font-family:'Clash Display',sans-serif;font-size:1.4rem;font-weight:700;letter-spacing:-0.03em;line-height:1.1;margin-bottom:.3rem; }
+.card-sub { font-size:.8rem;color:var(--muted);font-weight:500; }
+.card-desc { color:#3a3530;font-size:.92rem;line-height:1.7;margin-bottom:1.2rem; }
+.stats { display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem; }
+.stat { background:var(--paper);border-radius:10px;padding:.5rem .9rem;font-size:.78rem;font-weight:600;color:var(--ink); }
+.stat em { color:var(--muted);font-style:normal;font-weight:400;margin-right:.3rem; }
+.plan { border-top:1px solid var(--border);padding-top:1.2rem;display:none; }
+.plan.open { display:block; }
+.plan h4 { font-family:'Clash Display',sans-serif;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.9rem; }
+.steps { list-style:none; }
+.steps li { display:flex;gap:.8rem;align-items:flex-start;font-size:.875rem;color:#3a3530;padding:.5rem 0;border-bottom:1px solid rgba(0,0,0,.05);line-height:1.5; }
+.steps li:last-child { border-bottom:none; }
+.step-n { width:22px;height:22px;background:var(--accent);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;flex-shrink:0;margin-top:1px; }
+.card-ft { display:flex;align-items:center;justify-content:space-between;margin-top:1rem; }
+.match { font-size:.78rem;font-weight:700;color:#2d7d46; }
+.toggle { background:transparent;border:1.5px solid var(--border);border-radius:999px;font-family:'Cabinet Grotesk',sans-serif;font-size:.78rem;font-weight:600;padding:.4rem 1rem;cursor:pointer;color:var(--muted);transition:all .2s; }
+.toggle:hover,.toggle.open { border-color:var(--accent);color:var(--accent);background:rgba(255,77,0,.05); }
+footer { text-align:center;color:var(--muted);font-size:.78rem;padding-top:2rem;border-top:1px solid var(--border);margin-top:2rem; }
+</style>
+</head>
+<body>
+<div class="bg-shape bg-1"></div>
+<div class="bg-shape bg-2"></div>
+<div class="wrapper">
+  <nav>
+    <div class="logo">Niche<span>Finder</span></div>
+    <div class="nav-tag">IA · Gratuit · 60 secondes</div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-eyebrow">Outil IA pour entrepreneurs</div>
+    <h1>Trouve ta<br><span class="red">niche</span><br><span class="outline">business</span></h1>
+    <p class="hero-sub">Réponds à 3 questions. L'IA analyse tes intérêts et te trouve le business idéal avec un plan d'action concret.</p>
+  </section>
+
+  <div class="divider"></div>
+
+  <div class="form-block">
+    <label class="form-label">① Tes centres d'intérêt</label>
+    <div class="chips">
+      <button class="chip" onclick="this.classList.toggle('on')">🎮 Gaming</button>
+      <button class="chip" onclick="this.classList.toggle('on')">📸 Photo / Vidéo</button>
+      <button class="chip" onclick="this.classList.toggle('on')">💪 Sport / Fitness</button>
+      <button class="chip" onclick="this.classList.toggle('on')">🎨 Design / Art</button>
+      <button class="chip" onclick="this.classList.toggle('on')">💻 Tech / Code</button>
+      <button class="chip" onclick="this.classList.toggle('on')">🎵 Musique</button>
+      <button class="chip" onclick="this.classList.toggle('on')">📱 Réseaux sociaux</button>
+      <button class="chip" onclick="this.classList.toggle('on')">✈️ Voyages</button>
+      <button class="chip" onclick="this.classList.toggle('on')">🍕 Food / Cuisine</button>
+      <button class="chip" onclick="this.classList.toggle('on')">📚 Éducation</button>
+      <button class="chip" onclick="this.classList.toggle('on')">🌱 Développement perso</button>
+      <button class="chip" onclick="this.classList.toggle('on')">💰 Finance / Crypto</button>
+      <button class="chip" onclick="this.classList.toggle('on')">🏠 Déco / Lifestyle</button>
+      <button class="chip" onclick="this.classList.toggle('on')">🌍 Environnement</button>
+      <button class="chip" onclick="this.classList.toggle('on')">🐾 Animaux</button>
+    </div>
+    <label class="form-label">Autre chose ? (optionnel)</label>
+    <input type="text" class="txt-input" id="extra" placeholder="ex: manga, psychologie, mode..."/>
+
+    <label class="form-label">② Ton profil</label>
+    <div class="selects">
+      <div class="sel-group"><label>Ton âge</label>
+        <select id="age"><option>15-18 ans</option><option selected>18-25 ans</option><option>25-35 ans</option><option>35+ ans</option></select>
+      </div>
+      <div class="sel-group"><label>Temps dispo</label>
+        <select id="temps"><option>1-2h/semaine</option><option selected>5-10h/semaine</option><option>20h+/semaine</option></select>
+      </div>
+      <div class="sel-group"><label>Budget de départ</label>
+        <select id="budget"><option>0€ — rien</option><option selected>Moins de 100€</option><option>100-500€</option></select>
+      </div>
+      <div class="sel-group"><label>Objectif</label>
+        <select id="objectif"><option>Argent de poche</option><option selected>Complément de revenu</option><option>Remplacer mon salaire</option><option>Créer une vraie boîte</option></select>
+      </div>
+    </div>
+
+    <label class="form-label">③ Ta clé API Anthropic (gratuite)</label>
+    <div class="api-box">
+      <p>Crée un compte sur <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → "API Keys" → "Create Key". Colle-la ici. Elle reste sur ton appareil uniquement.</p>
+      <div class="api-row">
+        <input type="password" class="api-input" id="apiKey" placeholder="sk-ant-api03-..."/>
+        <button class="save-btn" onclick="saveKey()">Sauvegarder</button>
+      </div>
+      <div class="key-ok" id="keyOk">✓ Clé sauvegardée</div>
+    </div>
+
+    <button class="gen-btn" onclick="generate()" id="genBtn">Analyser mon profil → Trouver ma niche</button>
+  </div>
+
+  <div class="err" id="err"></div>
+  <div class="loading" id="loading">
+    <div class="loading-text">Analyse en cours<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+    <div class="loading-sub">L'IA croise tes intérêts et le marché actuel</div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="results-hd">
+      <h2>Tes niches idéales</h2>
+      <button class="regen" onclick="generate()">↺ Régénérer</button>
+    </div>
+    <div id="cards"></div>
+  </div>
+
+  <footer>NicheFinder · Propulsé par Claude · 100% gratuit</footer>
+</div>
+
+<script>
+const saved = localStorage.getItem('nf_key');
+if (saved) { document.getElementById('apiKey').value = saved; document.getElementById('keyOk').classList.add('show'); }
+
+function saveKey() {
+  const k = document.getElementById('apiKey').value.trim();
+  if (k) { localStorage.setItem('nf_key', k); document.getElementById('keyOk').classList.add('show'); }
+}
+
+async function generate() {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) return showErr('⚠️ Ajoute ta clé API Anthropic gratuite pour continuer.');
+  const interests = [...document.querySelectorAll('.chip.on')].map(c => c.textContent.trim());
+  const extra = document.getElementById('extra').value.trim();
+  if (extra) interests.push(extra);
+  if (!interests.length) return showErr('⚠️ Sélectionne au moins un centre d\'intérêt.');
+
+  const prompt = `Tu es un expert en entrepreneuriat pour les jeunes. Analyse ce profil et propose 3 niches business parfaitement adaptées.
+Profil : intérêts: ${interests.join(', ')}, âge: ${document.getElementById('age').value}, temps: ${document.getElementById('temps').value}, budget: ${document.getElementById('budget').value}, objectif: ${document.getElementById('objectif').value}
+
+Réponds UNIQUEMENT en JSON valide sans backticks :
+{"niches":[{"icon":"emoji","title":"Nom","subtitle":"sous-titre 5 mots max","description":"Pourquoi parfait pour ce profil. 2-3 phrases.","revenu":"ex: 200-800€/mois","delai":"ex: 3 semaines","difficulte":"Facile/Moyen/Avancé","match":"ex: 94% match","steps":["étape 1","étape 2","étape 3","étape 4","étape 5"]}]}
+
+Niches tendances 2025 en France, réalistes pour le profil.`;
+
+  document.getElementById('genBtn').disabled = true;
+  document.getElementById('loading').classList.add('show');
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('err').classList.remove('show');
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true' },
+      body: JSON.stringify({ model:'claude-haiku-4-5-20251001', max_tokens:1500, messages:[{role:'user',content:prompt}] })
+    });
+    if (!r.ok) { const e = await r.json(); throw new Error(e.error?.message || r.status); }
+    const d = await r.json();
+    const txt = d.content.map(i=>i.text||'').join('').replace(/```json|```/g,'').trim();
+    renderCards(JSON.parse(txt).niches);
+  } catch(e) {
+    showErr('⚠️ ' + (String(e.message).includes('401') ? 'Clé API invalide.' : 'Erreur : ' + e.message));
+  } finally {
+    document.getElementById('loading').classList.remove('show');
+    document.getElementById('genBtn').disabled = false;
+  }
+}
+
+function renderCards(niches) {
+  const c = document.getElementById('cards');
+  c.innerHTML = '';
+  niches.forEach((n,i) => {
+    const steps = (n.steps||[]).map((s,j)=>`<li><span class="step-n">${j+1}</span><span>${s}</span></li>`).join('');
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = `
+      <div class="card-num">0${i+1}</div>
+      <div class="card-top">
+        <div class="card-icon">${n.icon}</div>
+        <div><div class="card-title">${n.title}</div><div class="card-sub">${n.subtitle}</div></div>
+      </div>
+      <div class="card-desc">${n.description}</div>
+      <div class="stats">
+        <div class="stat"><em>💰</em>${n.revenu}</div>
+        <div class="stat"><em>⏱</em>${n.delai}</div>
+        <div class="stat"><em>📊</em>${n.difficulte}</div>
+      </div>
+      <div class="plan" id="p${i}"><h4>Plan d'action</h4><ul class="steps">${steps}</ul></div>
+      <div class="card-ft">
+        <div class="match">✦ ${n.match}</div>
+        <button class="toggle" id="b${i}" onclick="toggle(${i})">Voir le plan →</button>
+      </div>`;
+    c.appendChild(el);
+  });
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function toggle(i) {
+  const p = document.getElementById('p'+i), b = document.getElementById('b'+i);
+  p.classList.toggle('open'); b.classList.toggle('open');
+  b.textContent = p.classList.contains('open') ? 'Masquer ↑' : 'Voir le plan →';
+}
+
+function showErr(msg) {
+  const e = document.getElementById('err');
+  e.textContent = msg; e.classList.add('show');
+}
+</script>
+</body>
+</html>
